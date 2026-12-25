@@ -35,6 +35,7 @@
         button:focus-visible,
         a:focus-visible,
         input:focus-visible,
+        select:focus-visible,
         textarea:focus-visible {
             outline: 3px solid var(--focus-ring);
             outline-offset: 3px;
@@ -332,6 +333,23 @@
             margin: 14px auto 0 auto;
         }
 
+        .shipping-policy-box {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--dark-text);
+            background-color: #E2ECF2;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 14px;
+            text-align: left;
+        }
+
+        .shipping-policy-box ul {
+            margin: 6px 0 0 20px;
+            padding: 0;
+        }
+
         .color-section {
             margin-bottom: 25px;
         }
@@ -517,9 +535,25 @@
             border-bottom: 1px dashed var(--card-border);
         }
 
+        .checkout-summary-lines {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--card-border);
+            font-size: 1rem;
+        }
+
+        .checkout-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
         .checkout-total-box {
-            margin-top: 20px;
-            font-size: 1.5rem;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 2px solid var(--card-border);
+            font-size: 1.45rem;
             font-weight: 800;
             text-align: right;
             color: var(--dark-text);
@@ -545,6 +579,7 @@
         }
 
         .form-field input,
+        .form-field select,
         .form-field textarea {
             padding: 10px 14px;
             border: 2px solid var(--card-border);
@@ -568,6 +603,86 @@
             background-color: #FDECEA;
             border-color: #A31D33;
             color: #7A1424;
+        }
+
+        /* ORDER CONFIRMATION DOLL POPUP MODAL */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(28, 49, 68, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 2000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 20px;
+            max-width: 640px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 26px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+            color: var(--dark-text);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: var(--primary-accent);
+        }
+
+        .modal-preview-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 14px 0 18px 0;
+        }
+
+        .modal-stage-box {
+            position: relative;
+            width: 240px;
+            height: 388px;
+            background-color: #C3D7E3;
+            border-radius: 14px;
+            border: 2px solid var(--card-border);
+            overflow: hidden;
+        }
+
+        .modal-stage-box .stage-layer {
+            transform: scale(2.0);
+            transform-origin: center center;
+        }
+
+        .modal-summary-box {
+            background-color: #E2ECF2;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.94rem;
+            line-height: 1.5;
+        }
+
+        .modal-summary-box ul {
+            margin: 8px 0 10px 20px;
+            padding: 0;
         }
 
         /* FLOATING CART BUTTON */
@@ -704,6 +819,23 @@
         .cart-btn-order {
             background-color: var(--highlight-yellow);
             color: var(--dark-text);
+        }
+
+        @media print {
+            header, .floating-cart-btn, .cart-drawer, main, .modal-header .cancel-item-btn, .modal-card .action-btn-group {
+                display: none !important;
+            }
+            .modal-backdrop {
+                position: static;
+                background: #FFFFFF;
+                padding: 0;
+            }
+            .modal-card {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+                max-height: none;
+            }
         }
 
         @media (max-width: 950px) {
@@ -1118,13 +1250,33 @@
         <section id="checkout-page" role="tabpanel" aria-labelledby="tab-checkout" class="page-content">
             <div class="checkout-grid">
                 <div class="doll-builder-card">
-                    <h2 class="checkout-heading">Your Custom Order</h2>
+                    <h2 class="checkout-heading">Custom Order Summary</h2>
                     <div id="checkout-items-list" aria-live="polite"></div>
-                    <div class="checkout-total-box" id="checkout-total">Items Subtotal: $0.00</div>
+
+                    <div class="checkout-summary-lines">
+                        <div class="checkout-summary-row">
+                            <span>Items Subtotal:</span>
+                            <strong id="checkout-subtotal">$0.00</strong>
+                        </div>
+                        <div class="checkout-summary-row">
+                            <span id="checkout-shipping-label">Shipping:</span>
+                            <strong id="checkout-shipping-amount">$0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="checkout-total-box" id="checkout-total">Estimated Total: $0.00</div>
+
+                    <div class="shipping-policy-box">
+                        <strong>Shipping &amp; Payment Rules</strong>
+                        <ul>
+                            <li><strong>Canada (Dolls &amp; Standard Orders):</strong> $18.99 CAD flat rate tracked shipping anywhere in Canada.</li>
+                            <li><strong>Canada (Small Accessories Only):</strong> Orders with only small accessories (no doll) do not trigger the $18.99 box fee and may qualify for untracked Oversized Lettermail ($2.61–$7.36 CAD depending on weight).</li>
+                            <li><strong>Outside Canada:</strong> Shipping is not added automatically; the exact rate is calculated and emailed prior to payment.</li>
+                            <li><strong>Payment:</strong> Completed via Interac e-Transfer once order confirmation is sent.</li>
+                        </ul>
+                    </div>
+
                     <p class="disclosure-text" style="margin-top: 12px;">
-                        <strong>Shipping &amp; Payment:</strong> Shipping is <em>not</em> included in the subtotal above. After you submit your order, I will calculate shipping using your postal code and email you the final total with payment instructions (Interac e-Transfer).
-                    </p>
-                    <p class="disclosure-text" style="margin-top: 10px;">
                         All items are handmade to order with 100% acrylic yarn (~23 cm doll height), all clothing is removable, preview colours are AI-created and may vary slightly, and the mermaid tail is straight in real life.
                     </p>
                 </div>
@@ -1134,11 +1286,15 @@
                     <form id="order-form" onsubmit="submitOrder(event)">
                         <div class="form-field">
                             <label for="buyer-name">Full Name</label>
-                            <input type="text" id="buyer-name" name="name" required placeholder="Your name">
+                            <input type="text" id="buyer-name" name="name" required placeholder="Customer full name">
                         </div>
                         <div class="form-field">
                             <label for="buyer-email">Email Address</label>
-                            <input type="email" id="buyer-email" name="email" required placeholder="you@example.com">
+                            <input type="email" id="buyer-email" name="email" required placeholder="customer@example.com">
+                        </div>
+                        <div class="form-field">
+                            <label for="buyer-country">Country</label>
+                            <input type="text" id="buyer-country" name="country" required value="Canada" placeholder="Canada" oninput="renderCheckoutPage()">
                         </div>
                         <div class="form-field">
                             <label for="buyer-address">Street Address</label>
@@ -1164,6 +1320,25 @@
         </section>
      </main>
 
+    <!-- ORDER CONFIRMATION POPUP WITH DOLL DISPLAY -->
+    <div id="order-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title">Order Confirmation &amp; Doll Preview</h2>
+                <button class="cancel-item-btn" aria-label="Close Order Confirmation" onclick="closeOrderModal()">✕</button>
+            </div>
+            <p style="margin: 0 0 10px 0; font-size: 0.95rem;">
+                Order details have been sent to the shop. Review the custom doll display and itemized summary below—save or print a copy for order records.
+            </p>
+            <div class="modal-preview-wrap" id="modal-doll-preview"></div>
+            <div class="modal-summary-box" id="modal-order-summary"></div>
+            <div class="action-btn-group">
+                <button class="action-button secondary" onclick="window.print()">Print / Save Receipt</button>
+                <button class="action-button" onclick="closeOrderModal()">Done</button>
+            </div>
+        </div>
+    </div>
+
     <!-- FLOATING CART & DRAWER WITH ACCESSIBLE DIALOG ATTRIBUTES -->
     <button class="floating-cart-btn" aria-haspopup="dialog" aria-expanded="false" id="open-cart-btn" onclick="openCart()">
         <span aria-hidden="true">🛒</span> Open Shopping Cart
@@ -1185,6 +1360,7 @@
 
     <script>
         const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mbgoqqqw';
+        const CANADA_FLAT_SHIPPING = 18.99;
 
         // YARN COLOR DEFINITIONS
         const YARN_COLORS = [
@@ -1242,6 +1418,10 @@
             feet: null
         };
         let lastSelectedAccSlot = 'head';
+
+        function formatMoney(amount) {
+            return `$${Number(amount).toFixed(2)}`;
+        }
 
         function announceToSR(message) {
             const announcer = document.getElementById('sr-announcer');
@@ -1490,8 +1670,8 @@
 
         function addClothingToCart() {
             if (!activeTop && !activeBottom) {
-                alert("Please try on a clothing item first!");
-                announceToSR("Please try on a clothing item first!");
+                alert("Please try on a clothing item first.");
+                announceToSR("Please try on a clothing item first.");
                 return;
             }
 
@@ -1499,6 +1679,7 @@
                 let trimText = activeTop.hasTrim ? `, Trim: ${activeTop.trimColorName}` : '';
                 cartItems.push({
                     type: 'Clothing Item',
+                    isDoll: false,
                     name: activeTop.name,
                     details: `Removable, 100% acrylic, Main: ${activeTop.mainColorName}${trimText}`,
                     price: activeTop.price
@@ -1509,6 +1690,7 @@
                 let trimText = activeBottom.hasTrim ? `, Trim: ${activeBottom.trimColorName}` : '';
                 cartItems.push({
                     type: 'Clothing Item',
+                    isDoll: false,
                     name: activeBottom.name,
                     details: `Removable, 100% acrylic, Main: ${activeBottom.mainColorName}${trimText}`,
                     price: activeBottom.price
@@ -1603,8 +1785,8 @@
         function addAccessoryToCart() {
             const chosen = Object.values(activeAccSlots).filter(Boolean);
             if (chosen.length === 0) {
-                alert("Please try on an accessory first!");
-                announceToSR("Please try on an accessory first!");
+                alert("Please try on an accessory first.");
+                announceToSR("Please try on an accessory first.");
                 return;
             }
 
@@ -1613,6 +1795,7 @@
                 const shapeNote = item.id === 'mermaid-tail' ? ' (straight in real life)' : '';
                 cartItems.push({
                     type: 'Accessory',
+                    isDoll: false,
                     name: item.name,
                     details: `Slot: ${item.slot}${shapeNote}, 100% acrylic, Main: ${item.mainColorName}${trimText}`,
                     price: item.price
@@ -1761,6 +1944,61 @@
             announceToSR(`Boy hair color changed to ${colorName}.`);
         }
 
+        /* --- SHIPPING CALCULATION --- */
+        function getShippingSummary(countryRaw, items) {
+            const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+            const country = (countryRaw || '').trim().toLowerCase();
+            const isCanada = country === 'canada' || country === 'ca';
+            const hasDoll = items.some(item => item.isDoll);
+
+            if (items.length === 0) {
+                return {
+                    subtotal,
+                    shippingCost: 0,
+                    shippingLabel: 'Shipping',
+                    shippingDisplay: '$0.00',
+                    totalDisplay: 'Estimated Total: $0.00',
+                    emailShippingMethod: 'None (cart empty)',
+                    emailEstimatedTotal: '$0.00 CAD'
+                };
+            }
+
+            if (isCanada && hasDoll) {
+                const total = subtotal + CANADA_FLAT_SHIPPING;
+                return {
+                    subtotal,
+                    shippingCost: CANADA_FLAT_SHIPPING,
+                    shippingLabel: 'Shipping (Canada Flat Rate Tracked Box)',
+                    shippingDisplay: `${formatMoney(CANADA_FLAT_SHIPPING)} CAD`,
+                    totalDisplay: `Estimated Total: ${formatMoney(total)} CAD`,
+                    emailShippingMethod: 'Canada Flat Rate Tracked Box',
+                    emailEstimatedTotal: `${formatMoney(total)} CAD (includes $18.99 shipping)`
+                };
+            }
+
+            if (isCanada && !hasDoll) {
+                return {
+                    subtotal,
+                    shippingCost: 0,
+                    shippingLabel: 'Shipping (Small Accessories — Lettermail quote)',
+                    shippingDisplay: 'Quote via email ($2.61–$7.36 CAD)',
+                    totalDisplay: `Subtotal: ${formatMoney(subtotal)} CAD + small-item shipping`,
+                    emailShippingMethod: 'Canada Small Item (Oversized Lettermail quote: $2.61-$7.36 CAD)',
+                    emailEstimatedTotal: `${formatMoney(subtotal)} CAD + small-item shipping (confirmed via email)`
+                };
+            }
+
+            return {
+                subtotal,
+                shippingCost: 0,
+                shippingLabel: 'Shipping (International — Custom quote)',
+                shippingDisplay: 'Custom quote via email',
+                totalDisplay: `Subtotal: ${formatMoney(subtotal)} CAD + international shipping`,
+                emailShippingMethod: 'International Custom Quote (calculated via email)',
+                emailEstimatedTotal: `${formatMoney(subtotal)} CAD + international shipping (confirmed via email)`
+            };
+        }
+
         /* --- CART & CHECKOUT LOGIC --- */
         function addCurrentDollToCart() {
             dollConfigured = true;
@@ -1769,6 +2007,7 @@
                 let total = basePrice + (hasExtensions ? 3 : 0);
                 item = {
                     type: 'Girl Doll',
+                    isDoll: true,
                     name: 'Custom Girl Doll',
                     details: `~23 cm, 100% acrylic, Hair Length: ${currentLength.charAt(0).toUpperCase() + currentLength.slice(1)}, Part: ${currentFront.charAt(0).toUpperCase() + currentFront.slice(1)}, Colour: ${mainColorName}` + (hasExtensions ? `, Extension: ${extColorName}` : ''),
                     price: total
@@ -1776,6 +2015,7 @@
             } else {
                 item = {
                     type: 'Boy Doll',
+                    isDoll: true,
                     name: 'Custom Boy Doll',
                     details: `~23 cm, 100% acrylic, Style: ${currentBoyStyleName}, Colour: ${boyColorName}`,
                     price: boyBasePrice
@@ -1802,7 +2042,7 @@
         function renderCartContent() {
             const container = document.getElementById('cart-content-body');
             if (cartItems.length === 0) {
-                container.innerHTML = '<p style="color: #FFFFFF;">Your cart is currently empty.</p>';
+                container.innerHTML = '<p style="color: #FFFFFF;">The cart is currently empty.</p>';
                 return;
             }
 
@@ -1824,7 +2064,7 @@
 
             html += `
                 <div class="cart-total-row">
-                    Total: $${grandTotal}.00
+                    Items Subtotal: $${grandTotal}.00 (Shipping calculated at Buy)
                 </div>
             `;
 
@@ -1833,18 +2073,16 @@
 
         function renderCheckoutPage() {
             const listEl = document.getElementById('checkout-items-list');
+            const subtotalEl = document.getElementById('checkout-subtotal');
+            const shippingLabelEl = document.getElementById('checkout-shipping-label');
+            const shippingAmountEl = document.getElementById('checkout-shipping-amount');
             const totalEl = document.getElementById('checkout-total');
+            const countryVal = document.getElementById('buyer-country').value;
 
             if (cartItems.length === 0) {
-                listEl.innerHTML = '<p>No items in your order yet. Build a doll or add clothes and accessories first.</p>';
-                totalEl.textContent = 'Total: $0.00';
-                return;
-            }
-
-            let grandTotal = 0;
-            listEl.innerHTML = cartItems.map((item, index) => {
-                grandTotal += item.price;
-                return `
+                listEl.innerHTML = '<p>No items in the order yet. Build a doll or add clothes and accessories first.</p>';
+            } else {
+                listEl.innerHTML = cartItems.map((item, index) => `
                     <div class="checkout-item-row">
                         <div>
                             <strong>${item.name}</strong><br>
@@ -1855,15 +2093,73 @@
                             <button class="cancel-item-btn" aria-label="Remove ${item.name}" onclick="removeCartItem(${index})">✕</button>
                         </div>
                     </div>
-                `;
-            }).join('');
+                `).join('');
+            }
 
-            totalEl.textContent = `Total: $${grandTotal}.00`;
+            const shipping = getShippingSummary(countryVal, cartItems);
+            subtotalEl.textContent = `${formatMoney(shipping.subtotal)} CAD`;
+            shippingLabelEl.textContent = shipping.shippingLabel;
+            shippingAmountEl.textContent = shipping.shippingDisplay;
+            totalEl.textContent = shipping.totalDisplay;
         }
 
         function goToCheckout() {
             closeCart();
             switchPage('checkout-page');
+        }
+
+        function buildDollPreviewClone() {
+            const sourceId = dollConfigured
+                ? (activeGenderView === 'girl-view' ? 'girl-stage-box' : 'boy-stage-box')
+                : 'girl-stage-box';
+            const sourceStage = document.getElementById(sourceId);
+            const clone = sourceStage.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.className = 'modal-stage-box';
+
+            // Carry over active clothing & accessory layers if configured
+            if (dollConfigured) {
+                const layerIds = [
+                    'clothes-layer-bottom', 'clothes-layer-bottom-trim',
+                    'clothes-layer-top', 'clothes-layer-top-trim',
+                    'acc-layer-feet', 'acc-layer-feet-trim',
+                    'acc-layer-head', 'acc-layer-head-trim'
+                ];
+                layerIds.forEach(id => {
+                    const srcLayer = document.getElementById(id);
+                    if (srcLayer && srcLayer.style.display !== 'none' && srcLayer.getAttribute('src')) {
+                        const layerClone = srcLayer.cloneNode(true);
+                        layerClone.removeAttribute('id');
+                        clone.appendChild(layerClone);
+                    }
+                });
+            }
+            return clone;
+        }
+
+        function openOrderModal(orderSnapshot) {
+            const previewWrap = document.getElementById('modal-doll-preview');
+            previewWrap.innerHTML = '';
+            previewWrap.appendChild(buildDollPreviewClone());
+
+            const itemsHtml = orderSnapshot.items.map(item =>
+                `<li><strong>${item.name}</strong> (${formatMoney(item.price)}) — ${item.details}</li>`
+            ).join('');
+
+            document.getElementById('modal-order-summary').innerHTML = `
+                <p style="margin:0 0 6px 0;"><strong>Buyer:</strong> ${orderSnapshot.name} (${orderSnapshot.email})</p>
+                <p style="margin:0 0 8px 0;"><strong>Destination:</strong> ${orderSnapshot.address}, ${orderSnapshot.city}, ${orderSnapshot.postal}, ${orderSnapshot.country}</p>
+                <ul>${itemsHtml}</ul>
+                <p style="margin:0 0 4px 0;"><strong>Items Subtotal:</strong> ${formatMoney(orderSnapshot.shipping.subtotal)} CAD</p>
+                <p style="margin:0 0 4px 0;"><strong>Shipping:</strong> ${orderSnapshot.shipping.emailShippingMethod} (${orderSnapshot.shipping.shippingDisplay})</p>
+                <p style="margin:0;"><strong>Total Summary:</strong> ${orderSnapshot.shipping.emailEstimatedTotal}</p>
+            `;
+
+            document.getElementById('order-modal').classList.add('open');
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.remove('open');
         }
 
         async function submitOrder(event) {
@@ -1872,6 +2168,7 @@
             const submitBtn = document.getElementById('place-order-btn');
             const nameInput = document.getElementById('buyer-name').value.trim();
             const emailInput = document.getElementById('buyer-email').value.trim();
+            const countryInput = document.getElementById('buyer-country').value.trim() || 'Canada';
             const addressInput = document.getElementById('buyer-address').value.trim();
             const cityInput = document.getElementById('buyer-city').value.trim();
             const postalInput = document.getElementById('buyer-postal').value.trim();
@@ -1881,22 +2178,37 @@
             if (cartItems.length === 0) {
                 confirmBox.style.display = 'block';
                 confirmBox.classList.add('error');
-                confirmBox.textContent = 'Please add at least one item to your cart before submitting an order.';
+                confirmBox.textContent = 'Please add at least one item to the cart before submitting an order.';
                 return;
             }
 
-            const totalAmount = cartItems.reduce((sum, item) => sum + item.price, 0);
+            const shipping = getShippingSummary(countryInput, cartItems);
             const orderLines = cartItems.map((item, idx) =>
-                `${idx + 1}. ${item.name} ($${item.price}.00) — ${item.details}`
+                `${idx + 1}. ${item.name} (${formatMoney(item.price)}) — ${item.details}`
             ).join('\n');
 
             const payload = {
-                _subject: `New BuildaMan Order ($${totalAmount}.00) from ${nameInput}`,
+                _subject: `New BuildaMan Order (${shipping.emailEstimatedTotal}) from ${nameInput}`,
                 buyer_name: nameInput,
                 buyer_email: emailInput,
+                country: countryInput,
                 shipping_address: `${addressInput}, ${cityInput}, ${postalInput}`,
                 order_items: orderLines,
-                order_subtotal: `$${totalAmount}.00 (before shipping)`
+                order_subtotal: `${formatMoney(shipping.subtotal)} CAD`,
+                shipping_method: shipping.emailShippingMethod,
+                estimated_shipping: shipping.shippingDisplay,
+                estimated_total: shipping.emailEstimatedTotal
+            };
+
+            const orderSnapshot = {
+                name: nameInput,
+                email: emailInput,
+                country: countryInput,
+                address: addressInput,
+                city: cityInput,
+                postal: postalInput,
+                items: cartItems.map(item => ({ ...item })),
+                shipping
             };
 
             submitBtn.disabled = true;
@@ -1917,17 +2229,21 @@
                 }
 
                 confirmBox.style.display = 'block';
-                confirmBox.textContent = `Order received for ${nameInput} ($${totalAmount}.00 subtotal) to ${addressInput}, ${cityInput} ${postalInput}. I'll email you at ${emailInput} with the shipping cost and payment instructions.`;
-                announceToSR(`Order submitted for ${nameInput}. Subtotal is $${totalAmount}.00.`);
+                confirmBox.textContent = `Order received for ${nameInput} (${shipping.emailEstimatedTotal}) to ${addressInput}, ${cityInput} ${postalInput}, ${countryInput}. Final shipping confirmation and Interac e-Transfer instructions will be emailed to ${emailInput}.`;
+                announceToSR(`Order submitted for ${nameInput}.`);
+
+                openOrderModal(orderSnapshot);
 
                 cartItems = [];
                 renderCartContent();
                 renderCheckoutPage();
                 document.getElementById('order-form').reset();
+                document.getElementById('buyer-country').value = 'Canada';
+                renderCheckoutPage();
             } catch (err) {
                 confirmBox.style.display = 'block';
                 confirmBox.classList.add('error');
-                confirmBox.textContent = 'Sorry, something went wrong sending your order. Please check your connection and try again.';
+                confirmBox.textContent = 'Something went wrong sending the order. Please check the connection and try again.';
                 announceToSR('Error sending order. Please try again.');
             } finally {
                 submitBtn.disabled = false;
